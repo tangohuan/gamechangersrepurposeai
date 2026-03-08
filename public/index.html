@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RepurposeAI - Content Repurposing Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #0f0f0f; color: white; min-height: 100vh; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: rgba(15,15,15,0.95); position: fixed; width: 100%; top: 0; z-index: 1000; border-bottom: 1px solid #2a2a2a; }
+        .logo { font-size: 24px; font-weight: 700; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a, .nav-links button { color: #a1a1aa; text-decoration: none; font-weight: 500; cursor: pointer; font-size: 14px; background: none; border: none; }
+        .nav-links a:hover, .nav-links button:hover { color: white; }
+        .btn-login { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white !important; padding: 10px 24px; border-radius: 8px; font-weight: 600; }
+        .hero { margin-top: 80px; padding: 100px 50px; text-align: center; background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f0f 100%); }
+        .hero h1 { font-size: 56px; font-weight: 700; margin-bottom: 20px; background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 20px; color: #a1a1aa; max-width: 600px; margin: 0 auto 40px; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px 32px; border-radius: 12px; font-weight: 600; font-size: 16px; border: none; cursor: pointer; }
+        .features { padding: 80px 50px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+        .feature-card { background: #1a1a1a; padding: 30px; border-radius: 12px; border: 1px solid #2a2a2a; }
+        .feature-icon { font-size: 32px; margin-bottom: 16px; }
+        .feature-card h3 { font-size: 20px; margin-bottom: 10px; }
+        .feature-card p { color: #a1a1aa; font-size: 14px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-content { background: #1a1a1a; border-radius: 16px; width: 90%; max-width: 420px; border: 1px solid #2a2a2a; padding: 24px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-size: 20px; font-weight: 600; }
+        .modal-close { background: none; border: none; color: #6b7280; font-size: 24px; cursor: pointer; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 14px; color: #a1a1aa; }
+        .form-group input { width: 100%; padding: 12px 16px; background: #0f0f0f; border: 1px solid #2a2a2a; border-radius: 8px; color: white; font-size: 15px; }
+        .btn-submit { width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .auth-switch { text-align: center; margin-top: 20px; color: #6b7280; font-size: 14px; }
+        .auth-switch a { color: #667eea; cursor: pointer; }
+        .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; display: none; }
+        .alert.show { display: block; }
+        .alert-error { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+        .alert-success { background: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.2); }
+        .user-menu { display: none; align-items: center; gap: 12px; }
+        .user-menu.show { display: flex; }
+        .user-email { color: #a1a1aa; font-size: 14px; }
+        .btn-logout { background: transparent; color: #ef4444; border: 1px solid #ef4444; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        .toast { position: fixed; bottom: 20px; right: 20px; background: #1a1a1a; color: white; padding: 16px 24px; border-radius: 8px; border: 1px solid #2a2a2a; display: none; z-index: 3000; }
+        .toast.show { display: block; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">RepurposeAI</div>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#pricing">Pricing</a>
+            <div id="authSection">
+                <button class="btn-login" onclick="showLoginModal()">Login</button>
+            </div>
+        </div>
+    </nav>
+    <section class="hero">
+        <h1>Transform Your Content with AI</h1>
+        <p>Repurpose your videos, podcasts, and articles into engaging social media content automatically. Save hours of manual work.</p>
+        <button class="btn-primary" onclick="showSignupModal()">Get Started Free</button>
+    </section>
+    <section class="features" id="features">
+        <div class="feature-card">
+            <div class="feature-icon">🎥</div>
+            <h3>Video to Clips</h3>
+            <p>Automatically extract the best moments from your long-form videos and turn them into short, engaging clips.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📝</div>
+            <h3>Auto Transcription</h3>
+            <p>Get accurate transcripts of your audio and video content with AI-powered speech recognition.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🚀</div>
+            <h3>Social Media Ready</h3>
+            <p>Export your content in the perfect format for TikTok, Instagram, YouTube Shorts, and more.</p>
+        </div>
+    </section>
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Welcome Back</h3>
+                <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+            </div>
+            <div class="alert alert-error" id="loginError"></div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required minlength="6">
+                </div>
+                <button type="submit" class="btn-submit" id="loginBtn">Sign In</button>
+            </form>
+            <div class="auth-switch">
+                Don't have an account? <a onclick="switchModal('signup')">Sign up</a>
+            </div>
+        </div>
+    </div>
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create Account</h3>
+                <button class="modal-close" onclick="closeModal('signupModal')">&times;</button>
+            </div>
+            <div class="alert alert-error" id="signupError"></div>
+            <div class="alert alert-success" id="signupSuccess"></div>
+            <form id="signupForm" onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="signupEmail" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" placeholder="Min 6 characters" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>Gumroad Access Token <a href="https://gumroad.com/settings/advanced" target="_blank" style="color: #667eea; font-size: 12px;">(?)</a></label>
+                    <input type="password" id="gumroadToken" placeholder="gr_live_..." required>
+                </div>
+                <button type="submit" class="btn-submit" id="signupBtn">Create Account</button>
+            </form>
+            <div class="auth-switch">
+                Already have an account? <a onclick="switchModal('login')">Sign in</a>
+            </div>
+        </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+        const API_BASE = window.location.hostname === 'localhost' ? 'http://localhost:3000/api' : '/api';
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('adminToken');
+            const userEmail = localStorage.getItem('userEmail');
+            if (token && userEmail) {
+                showUserMenu(userEmail);
+            }
+        });
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+        function showSignupModal() {
+            document.getElementById('signupModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+            document.body.style.overflow = '';
+            document.querySelectorAll('.alert').forEach(el => el.classList.remove('show'));
+        }
+        function switchModal(type) {
+            closeModal('loginModal');
+            closeModal('signupModal');
+            setTimeout(() => {
+                if (type === 'login') showLoginModal();
+                else showSignupModal();
+            }, 100);
+        }
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeModal(event.target.id);
+            }
+        };
+        function showError(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.classList.add('show');
+        }
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+        function showUserMenu(email) {
+            document.getElementById('authSection').innerHTML = 
+                '<div class="user-menu show">' +
+                    '<span class="user-email">' + email + '</span>' +
+                    '<button class="btn-logout" onclick="logout()">Logout</button>' +
+                '</div>';
+        }
+        function logout() {
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('userEmail');
+            window.location.reload();
+        }
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            btn.disabled = true;
+            btn.textContent = 'Signing in...';
+            try {
+                const response = await fetch(API_BASE + '/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    localStorage.setItem('adminToken', data.token);
+                    localStorage.setItem('userEmail', data.user.email);
+                    showToast('Login successful! Redirecting...');
+                    setTimeout(() => window.location.href = '/dashboard.html', 1000);
+                } else {
+                    showError('loginError', data.error || 'Login failed');
+                }
+            } catch (error) {
+                showError('loginError', 'Network error. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+            }
+        }
+        async function handleSignup(e) {
+            e.preventDefault();
+            const btn = document.getElementById('signupBtn');
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const gumroadToken = document.getElementById('gumroadToken').value.trim();
+            if (!gumroadToken.startsWith('gr_')) {
+                showError('signupError', 'Invalid Gumroad token format');
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Creating account...';
+            try {
+                const response = await fetch(API_BASE + '/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, gumroadAccessToken: gumroadToken })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('signupSuccess').textContent = 'Account created! Redirecting to login...';
+                    document.getElementById('signupSuccess').classList.add('show');
+                    setTimeout(() => {
+                        closeModal('signupModal');
+                        showLoginModal();
+                    }, 1500);
+                } else {
+                    showError('signupError', data.error || 'Registration failed');
+                }
+            } catch (error) {
+                showError('signupError', 'Network error. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+            }
+        }
+    </script>
+</body>
+</html>
